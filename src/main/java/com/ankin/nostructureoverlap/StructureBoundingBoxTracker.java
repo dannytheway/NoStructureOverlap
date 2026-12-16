@@ -32,11 +32,13 @@ public final class StructureBoundingBoxTracker {
 
     public record TrackedStructure(
             ResourceLocation structureId,
+            Set<String> structureTags,
             BoundingBox boundingBox,
             ChunkPos startChunk
     ) {
         public TrackedStructure {
             Objects.requireNonNull(structureId, "structureId");
+            structureTags = Set.copyOf(structureTags);
             Objects.requireNonNull(boundingBox, "boundingBox");
             Objects.requireNonNull(startChunk, "startChunk");
             boundingBox = copyBox(boundingBox);
@@ -63,17 +65,19 @@ public final class StructureBoundingBoxTracker {
     public static boolean tryAccept(
             @Nullable ResourceKey<Level> dimension,
             ResourceLocation structureId,
+            Set<String> structureTags,
             StructureStart start
     ) {
         if (!Config.enableOverlapPrevention || !start.isValid()) {
             return true;
         }
-        if (!Config.isStructureEnabled(structureId.toString())) {
+        if (!Config.isStructureEnabled(structureId.toString(), structureTags)) {
             return true;
         }
 
         TrackedStructure candidate = new TrackedStructure(
                 structureId,
+                structureTags,
                 start.getBoundingBox(),
                 start.getChunkPos()
         );
@@ -109,7 +113,7 @@ public final class StructureBoundingBoxTracker {
             if (existing.structureId.equals(candidate.structureId)) {
                 continue;
             }
-            if (!Config.isStructureEnabled(existing.structureId.toString())) {
+            if (!Config.isStructureEnabled(existing.structureId.toString(), existing.structureTags)) {
                 continue;
             }
             if (candidate.overlaps(existing, use3D)) {

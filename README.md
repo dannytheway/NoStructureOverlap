@@ -1,4 +1,4 @@
-# NoStructureOverlap 3.0.1 (Minecraft 1.20.1 / Forge)
+# NoStructureOverlap 3.0.2 (Minecraft 1.20.1 / Forge)
 
 Minecraft Forge mod for **1.20.1** that stops **different** structures from generating inside each other.
 
@@ -22,9 +22,11 @@ It compares vanilla `StructureStart` bounding boxes after piece layout (includin
 | `enableOverlapPrevention` | `true` | Master switch |
 | `use3DOverlapDetection` | `true` | Full 3D AABB; `false` = X/Z only |
 | `logBlockedStructures` | `true` | Log when a start is blocked |
-| `structureWhitelist` | `[]` | If set, only these ids are checked |
-| `structureBlacklist` | `[]` | These ids skip checks |
+| `structureWhitelist` | `[]` | If set, only these structure ids or tags are checked |
+| `structureBlacklist` | `[]` | These structure ids or tags skip checks |
 | `structureSpecificEnabled` | `[]` | Overrides like `["minecraft:mineshaft=false"]` |
+
+Use registry ids (`minecraft:village_plains`) or structure tags (`#minecraft:village`), not class names.
 
 ## Commands
 
@@ -37,7 +39,7 @@ It compares vanilla `StructureStart` bounding boxes after piece layout (includin
 ## Install
 
 1. Install Minecraft Forge **1.20.1-47.4.20** (or compatible 47.4.x)
-2. Put `nostructureoverlap-1.20.1-3.0.1.jar` in `mods/`
+2. Put `nostructureoverlap-1.20.1-3.0.2.jar` in `mods/`
 3. Launch client or dedicated server
 
 Server-only install is supported (`displayTest = IGNORE_SERVER_VERSION`).
@@ -48,7 +50,7 @@ Server-only install is supported (`displayTest = IGNORE_SERVER_VERSION`).
 .\gradlew.bat build
 ```
 
-Output: `build/libs/nostructureoverlap-1.20.1-3.0.1.jar`
+Output: `build/libs/nostructureoverlap-1.20.1-3.0.2.jar`
 
 ## License
 

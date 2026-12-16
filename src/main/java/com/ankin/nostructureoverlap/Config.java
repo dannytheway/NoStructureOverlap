@@ -4,6 +4,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -33,15 +34,15 @@ public class Config {
 
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> STRUCTURE_WHITELIST = BUILDER
             .comment(
-                    "If non-empty, only these structure registry ids participate in overlap checks.",
-                    "Example: [\"minecraft:village_plains\", \"minecraft:stronghold\"]"
+                    "If non-empty, only these structure registry ids or tags participate in overlap checks.",
+                    "Examples: [\"minecraft:village_plains\", \"#minecraft:village\"]"
             )
             .define("structureWhitelist", Arrays.asList(), Config::isValidStructureIdList);
 
     private static final ForgeConfigSpec.ConfigValue<List<? extends String>> STRUCTURE_BLACKLIST = BUILDER
             .comment(
-                    "Structure registry ids excluded from overlap checks (always allowed to place).",
-                    "Use real registry ids such as minecraft:ruined_portal, not class names."
+                    "Structure registry ids or tags excluded from overlap checks (always allowed to place).",
+                    "Examples: [\"minecraft:ruined_portal\", \"#minecraft:village\"]"
             )
             .define("structureBlacklist", Arrays.asList(), Config::isValidStructureIdList);
 
@@ -82,7 +83,8 @@ public class Config {
         if (!(obj instanceof String str)) {
             return false;
         }
-        return str.contains(":") && str.length() > 3;
+        String location = str.startsWith("#") ? str.substring(1) : str;
+        return location.contains(":") && ResourceLocation.tryParse(location) != null;
     }
 
     private static boolean isValidStructureIdList(Object obj) {
@@ -122,16 +124,21 @@ public class Config {
         return true;
     }
 
-    public static boolean isStructureEnabled(String structureId) {
+    public static boolean isStructureEnabled(String structureId, Set<String> structureTags) {
         if (structureSpecificEnabled.containsKey(structureId)) {
             return structureSpecificEnabled.get(structureId);
         }
-        if (structureBlacklist.contains(structureId)) {
+        if (matches(structureBlacklist, structureId, structureTags)) {
             return false;
         }
         if (!structureWhitelist.isEmpty()) {
-            return structureWhitelist.contains(structureId);
+            return matches(structureWhitelist, structureId, structureTags);
         }
         return true;
+    }
+
+    private static boolean matches(Set<String> selectors, String structureId, Set<String> structureTags) {
+        return selectors.contains(structureId)
+                || structureTags.stream().anyMatch(tag -> selectors.contains("#" + tag));
     }
 }

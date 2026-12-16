@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -23,7 +24,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * After piece layout, reject starts whose bounding boxes intersect a different
@@ -57,17 +60,24 @@ public class StructureMixin {
         }
 
         Structure structure = (Structure) (Object) this;
-        ResourceLocation structureId = registryAccess.registryOrThrow(Registries.STRUCTURE).getKey(structure);
+        var structureRegistry = registryAccess.registryOrThrow(Registries.STRUCTURE);
+        ResourceLocation structureId = structureRegistry.getKey(structure);
         if (structureId == null) {
             LOGGER.warn("Structure {} has no registry key; skipping overlap check", structure.getClass().getName());
             return;
         }
 
-        if (!Config.isStructureEnabled(structureId.toString())) {
+        Set<String> structureTags = structureRegistry
+                .getHolder(ResourceKey.create(Registries.STRUCTURE, structureId))
+                .map(holder -> holder.tags().map(tag -> tag.location().toString()).collect(Collectors.toSet()))
+                .orElse(Set.of());
+        if (!Config.isStructureEnabled(structureId.toString(), structureTags)) {
             return;
         }
 
-        if (!StructureBoundingBoxTracker.tryAccept(StructureOverlapContext.dimension(), structureId, start)) {
+        if (!StructureBoundingBoxTracker.tryAccept(
+                StructureOverlapContext.dimension(), structureId, structureTags, start
+        )) {
             cir.setReturnValue(StructureStart.INVALID_START);
         }
     }
