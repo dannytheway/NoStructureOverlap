@@ -1,4 +1,4 @@
-# NoStructureOverlap 3.0.1
+# NoStructureOverlap 3.0.2
 
 NeoForge mod for **Minecraft 1.21.1** that stops **different** structures from generating inside each other.
 
@@ -24,11 +24,11 @@ Tracking is dimension-scoped and in-memory (`StructureBoundingBoxTracker`).
 | `enableOverlapPrevention` | `true` | Master switch |
 | `use3DOverlapDetection` | `true` | Full 3D AABB; `false` = X/Z only |
 | `logBlockedStructures` | `true` | Log when a start is blocked |
-| `structureWhitelist` | `[]` | If set, only these ids are checked |
-| `structureBlacklist` | `[]` | These ids skip checks |
+| `structureWhitelist` | `[]` | If set, only these structure ids or tags are checked |
+| `structureBlacklist` | `[]` | These structure ids or tags skip checks |
 | `structureSpecificEnabled` | `[]` | Overrides like `["minecraft:mineshaft=false"]` |
 
-Use real registry ids (`minecraft:village_plains`), not class names.
+Use registry ids (`minecraft:village_plains`) or structure tags (`#minecraft:village`), not class names.
 
 ## Commands
 
@@ -41,7 +41,7 @@ Use real registry ids (`minecraft:village_plains`), not class names.
 ## Install
 
 1. NeoForge for Minecraft 1.21.1
-2. Put `nostructureoverlap-1.21.1-3.0.1.jar` in `mods/`
+2. Put `nostructureoverlap-1.21.1-3.0.2.jar` in `mods/`
 3. Launch client or dedicated server
 
 ## Compatibility
@@ -57,7 +57,7 @@ Use real registry ids (`minecraft:village_plains`), not class names.
 .\gradlew.bat build
 ```
 
-Output: `build/libs/nostructureoverlap-1.21.1-3.0.1.jar`
+Output: `build/libs/nostructureoverlap-1.21.1-3.0.2.jar`
 
 ## License
 
